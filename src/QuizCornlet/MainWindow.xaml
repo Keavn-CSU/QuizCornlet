@@ -1,0 +1,27 @@
+<Window x:Class="QuizCornlet.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="QuizCornlet"
+        Width="280"
+        Height="112"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        ResizeMode="NoResize"
+        WindowStartupLocation="Manual"
+        ShowActivated="False"
+        ShowInTaskbar="False"
+        Topmost="True"
+        Background="Transparent"
+        Foreground="{DynamicResource {x:Static SystemColors.WindowTextBrushKey}}">
+    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+        <TextBlock Text="QuizCornlet" FontSize="18" FontWeight="SemiBold"
+                   HorizontalAlignment="Center">
+            <TextBlock.Effect>
+                <DropShadowEffect Color="{DynamicResource {x:Static SystemColors.WindowColorKey}}"
+                                  ShadowDepth="0" BlurRadius="5" />
+            </TextBlock.Effect>
+        </TextBlock>
+        <Button Content="Close" Click="OnCloseClicked" Margin="0,12,0,0"
+                MinWidth="80" MinHeight="28" HorizontalAlignment="Center" />
+    </StackPanel>
+</Window>
