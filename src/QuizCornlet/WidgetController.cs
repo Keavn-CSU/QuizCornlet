@@ -5,7 +5,8 @@ internal enum WidgetPhase
     Launcher,
     Quiz,
     BackgroundQuiz,
-    Settings
+    Settings,
+    AddQuizCard
 }
 
 internal sealed class WidgetController

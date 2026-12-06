@@ -17,6 +17,7 @@ QuizCornlet is a planned desktop quiz widget that pops up in a corner of the scr
 
 # External Features
 - Add questions or read from a file
+- import other files into a main file and edit the main file to browse individual cards
 - Movable Window
 - Expanded and collasped form
 - Small notifiaction icons -> collaspe state
