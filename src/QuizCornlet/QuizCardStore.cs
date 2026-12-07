@@ -6,7 +6,22 @@ using System.Text.RegularExpressions;
 
 namespace QuizCornlet;
 
-internal sealed record QuizCard(string Prompt, string[] Choices, int CorrectChoiceIndex);
+internal sealed record QuizCard(string Prompt, string[] Choices, int CorrectChoiceIndex)
+{
+    internal static int FindDuplicateChoiceIndex(string[] choices)
+    {
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        for (int index = 0; index < choices.Length; index++)
+        {
+            if (!seen.Add(choices[index].Trim()))
+            {
+                return index;
+            }
+        }
+
+        return -1;
+    }
+}
 
 internal static class QuizCardStore
 {
@@ -45,7 +60,8 @@ internal static class QuizCardStore
                 QuizCard? card = JsonSerializer.Deserialize<QuizCard>(stream, JsonOptions);
                 if (card is not null && !string.IsNullOrWhiteSpace(card.Prompt) &&
                     card.Choices is { Length: >= 2 } choices && Array.TrueForAll(choices, choice => !string.IsNullOrWhiteSpace(choice)) &&
-                    card.CorrectChoiceIndex >= 0 && card.CorrectChoiceIndex < choices.Length)
+                    card.CorrectChoiceIndex >= 0 && card.CorrectChoiceIndex < choices.Length &&
+                    QuizCard.FindDuplicateChoiceIndex(choices) < 0)
                 {
                     cards.Add(card);
                 }

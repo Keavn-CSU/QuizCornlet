@@ -43,6 +43,14 @@ public partial class QuizCardEditor : UserControl
             return;
         }
 
+        int duplicateChoice = QuizCard.FindDuplicateChoiceIndex(choices);
+        if (duplicateChoice >= 0)
+        {
+            EditorStatus.Text = $"Answer {duplicateChoice + 1} repeats an earlier choice.";
+            _answers[duplicateChoice].Input.Focus();
+            return;
+        }
+
         int correctChoiceIndex = _answers.FindIndex(answer => answer.Correct.IsChecked == true);
         if (correctChoiceIndex < 0)
         {
