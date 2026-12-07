@@ -1,0 +1,144 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ResourceDictionary x:Key="LightPopupPalette">
+        <SolidColorBrush x:Key="PopupPanelBrush" Color="#D9E7D7C3" />
+        <SolidColorBrush x:Key="PopupTextBrush" Color="#2B231D" />
+        <SolidColorBrush x:Key="ButtonFillBrush" Color="#EBD8C0" />
+        <SolidColorBrush x:Key="ButtonHoverBrush" Color="#F1DFC9" />
+        <SolidColorBrush x:Key="ButtonPressedBrush" Color="#DCC0A2" />
+        <SolidColorBrush x:Key="InputFillBrush" Color="#FFF6E9" />
+        <SolidColorBrush x:Key="ControlBorderBrush" Color="#8E6D52" />
+        <SolidColorBrush x:Key="ControlAccentBrush" Color="#805033" />
+    </ResourceDictionary>
+
+    <ResourceDictionary x:Key="DarkPopupPalette">
+        <SolidColorBrush x:Key="PopupPanelBrush" Color="#D9342B27" />
+        <SolidColorBrush x:Key="PopupTextBrush" Color="#F7EBDD" />
+        <SolidColorBrush x:Key="ButtonFillBrush" Color="#554339" />
+        <SolidColorBrush x:Key="ButtonHoverBrush" Color="#654D3F" />
+        <SolidColorBrush x:Key="ButtonPressedBrush" Color="#765747" />
+        <SolidColorBrush x:Key="InputFillBrush" Color="#382C26" />
+        <SolidColorBrush x:Key="ControlBorderBrush" Color="#A5846D" />
+        <SolidColorBrush x:Key="ControlAccentBrush" Color="#E4B993" />
+    </ResourceDictionary>
+
+    <ResourceDictionary x:Key="HighContrastPopupPalette">
+        <SolidColorBrush x:Key="PopupPanelBrush" Color="{DynamicResource {x:Static SystemColors.WindowColorKey}}" />
+        <SolidColorBrush x:Key="PopupTextBrush" Color="{DynamicResource {x:Static SystemColors.WindowTextColorKey}}" />
+    </ResourceDictionary>
+
+    <Style x:Key="DefaultButton" TargetType="Button">
+        <Setter Property="MinWidth" Value="80" />
+        <Setter Property="MinHeight" Value="30" />
+    </Style>
+
+    <Style x:Key="WarmButton" TargetType="Button" BasedOn="{StaticResource DefaultButton}">
+        <Setter Property="Background" Value="{DynamicResource ButtonFillBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource PopupTextBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ControlBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Padding" Value="9,3" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid>
+                        <Border x:Name="Surface" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="6" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                              RecognizesAccessKey="True" />
+                        </Border>
+                        <Border x:Name="FocusRing" BorderBrush="{DynamicResource ControlAccentBrush}"
+                                BorderThickness="1" CornerRadius="4" Margin="2"
+                                Visibility="Collapsed" IsHitTestVisible="False" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Surface" Property="Background" Value="{DynamicResource ButtonHoverBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Surface" Property="Background" Value="{DynamicResource ButtonPressedBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="FocusRing" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Surface" Property="Opacity" Value="0.72" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="WarmRadioButton" TargetType="RadioButton">
+        <Setter Property="Background" Value="{DynamicResource InputFillBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource PopupTextBrush}" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RadioButton">
+                    <Border x:Name="FocusOutline" Background="Transparent" BorderBrush="Transparent"
+                            BorderThickness="1" CornerRadius="4" Padding="2">
+                        <StackPanel Orientation="Horizontal">
+                            <Grid Width="15" Height="15" VerticalAlignment="Center">
+                                <Ellipse x:Name="Indicator" Fill="{TemplateBinding Background}"
+                                         Stroke="{DynamicResource ControlBorderBrush}" StrokeThickness="1" />
+                                <Ellipse x:Name="SelectedDot" Width="7" Height="7"
+                                         Fill="{DynamicResource ControlAccentBrush}" Visibility="Collapsed" />
+                            </Grid>
+                            <ContentPresenter Margin="5,0,0,0" VerticalAlignment="Center" RecognizesAccessKey="True" />
+                        </StackPanel>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Indicator" Property="Stroke" Value="{DynamicResource ControlAccentBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="SelectedDot" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="Indicator" Property="Stroke" Value="{DynamicResource ControlAccentBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="FocusOutline" Property="BorderBrush" Value="{DynamicResource ControlAccentBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="FocusOutline" Property="Opacity" Value="0.72" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="WarmTextBox" TargetType="TextBox">
+        <Setter Property="Background" Value="{DynamicResource InputFillBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource PopupTextBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ControlBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CaretBrush" Value="{DynamicResource PopupTextBrush}" />
+        <Setter Property="SelectionBrush" Value="{DynamicResource ControlAccentBrush}" />
+        <Setter Property="SelectionOpacity" Value="0.35" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TextBox">
+                    <Border x:Name="InputFrame" Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="5">
+                        <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" Focusable="False" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                            <Setter TargetName="InputFrame" Property="BorderBrush" Value="{DynamicResource ControlAccentBrush}" />
+                            <Setter TargetName="InputFrame" Property="BorderThickness" Value="2" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="InputFrame" Property="Opacity" Value="0.72" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>
