@@ -117,6 +117,7 @@ internal sealed class QuizController
     private void WaitForBackgroundCard()
     {
         _currentCard = null;
+        _display.ShowStatus(string.Empty);
         _backgroundWaitStartedAt = Stopwatch.GetTimestamp();
         StartTimer(_backgroundInterval);
         SetPhase(QuizPhase.Waiting);

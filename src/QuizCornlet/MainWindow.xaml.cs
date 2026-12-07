@@ -22,7 +22,7 @@ public partial class MainWindow : Window
     private const string PersonalizationKey = @"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize";
     private readonly WidgetController _controller = new();
     private readonly QuizController _quizController;
-    private readonly DispatcherTimer _countdownTimer = new() { Interval = TimeSpan.FromMilliseconds(250) };
+    private readonly DispatcherTimer _countdownTimer = new() { Interval = TimeSpan.FromSeconds(1) };
     private ResourceDictionary? _activePalette;
 
     public MainWindow()
