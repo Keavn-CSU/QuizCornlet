@@ -26,8 +26,7 @@
     </Window.Resources>
 
     <Grid>
-        <Border x:Name="ExpandedBackdrop" Background="{DynamicResource PopupPanelBrush}" CornerRadius="12"
-                IsHitTestVisible="False" Visibility="{Binding Visibility, ElementName=ExpandedView}" />
+        <Border Background="{DynamicResource PopupPanelBrush}" CornerRadius="12" IsHitTestVisible="False" />
 
         <StackPanel x:Name="ExpandedView" Margin="16,0" VerticalAlignment="Center">
             <TextBlock x:Name="PhaseTitle" Style="{StaticResource OverlayText}" FontSize="18" FontWeight="SemiBold" />
@@ -66,8 +65,20 @@
             </StackPanel>
         </StackPanel>
 
-        <Button x:Name="ExpandButton" Content="&#x2039;" FontSize="24" MinWidth="0" Padding="0"
+        <Button x:Name="ExpandButton" Content="&#x2039;" FontSize="24" Width="25" Height="36" MinWidth="0" Padding="0"
+                HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,2,0"
                 AutomationProperties.Name="Expand QuizCornlet" ToolTip="Expand QuizCornlet"
                 Click="OnToggleCollapseClicked" />
+
+        <Border x:Name="DragHandle" Width="15" Height="28" HorizontalAlignment="Left" VerticalAlignment="Top"
+                Margin="2,6,0,0" Background="Transparent" Cursor="SizeAll"
+                AutomationProperties.Name="Move widget" ToolTip="Drag to move"
+                MouseLeftButtonDown="OnDragHandleMouseDown">
+            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
+                <Border Width="8" Height="1" Background="{DynamicResource PopupTextBrush}" />
+                <Border Width="8" Height="1" Background="{DynamicResource PopupTextBrush}" Margin="0,2" />
+                <Border Width="8" Height="1" Background="{DynamicResource PopupTextBrush}" />
+            </StackPanel>
+        </Border>
     </Grid>
 </Window>

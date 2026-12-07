@@ -5,6 +5,7 @@ using System.Linq;
 using System.Security;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Threading;
 using Microsoft.Win32;
 
@@ -24,6 +25,8 @@ public partial class MainWindow : Window
     private readonly QuizController _quizController;
     private readonly DispatcherTimer _countdownTimer = new() { Interval = TimeSpan.FromSeconds(1) };
     private ResourceDictionary? _activePalette;
+    private Point? _draggedBottomRight;
+    private bool _isDragging;
 
     public MainWindow()
     {
@@ -153,14 +156,48 @@ public partial class MainWindow : Window
             expandedHeight = SettingsHeight;
         }
 
-        Width = isCollapsed ? CollapsedSize : expandedWidth;
-        Height = isCollapsed ? CollapsedSize : expandedHeight;
-
-        Rect workArea = SystemParameters.WorkArea;
-        Left = workArea.Right - Width - CornerMargin;
-        Top = workArea.Bottom - Height - CornerMargin;
-
+        ApplyWindowBounds(isCollapsed ? CollapsedSize : expandedWidth, isCollapsed ? CollapsedSize : expandedHeight);
         UpdateBackgroundCountdown();
+    }
+
+    private void ApplyWindowBounds(double width, double height)
+    {
+        Rect workArea = _draggedBottomRight.HasValue ? WindowPlacement.GetWorkArea(this) : SystemParameters.WorkArea;
+        Width = width;
+        Height = height;
+        if (_isDragging)
+        {
+            return;
+        }
+
+        Point anchor = _draggedBottomRight ?? new Point(workArea.Right - CornerMargin, workArea.Bottom - CornerMargin);
+        Left = Math.Clamp(anchor.X - width, workArea.Left, Math.Max(workArea.Left, workArea.Right - width));
+        Top = Math.Clamp(anchor.Y - height, workArea.Top, Math.Max(workArea.Top, workArea.Bottom - height));
+    }
+
+    private void OnDragHandleMouseDown(object sender, MouseButtonEventArgs e)
+    {
+        if (e.LeftButton != MouseButtonState.Pressed)
+        {
+            return;
+        }
+
+        e.Handled = true;
+        _isDragging = true;
+        try
+        {
+            DragMove();
+        }
+        finally
+        {
+            _isDragging = false;
+        }
+
+        if (IsVisible)
+        {
+            _draggedBottomRight = new Point(Left + Width, Top + Height);
+            ApplyWindowBounds(Width, Height);
+        }
     }
 
     private void OnCountdownTick(object? sender, EventArgs e)
