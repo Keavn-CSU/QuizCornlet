@@ -26,6 +26,7 @@ internal sealed class QuizController
     private CardState? _currentCard;
     private QuizMode _mode;
     private TimeSpan _backgroundInterval;
+    private TimeSpan _answerTimeout;
     private long _backgroundWaitStartedAt;
 
     public QuizPhase Phase { get; private set; }
@@ -45,6 +46,7 @@ internal sealed class QuizController
     }
 
     public event Action? PhaseChanged;
+    public event Action? TimedOut;
 
     public QuizController(IQuizDisplay display)
     {
@@ -52,11 +54,12 @@ internal sealed class QuizController
         _timer.Tick += OnTimerElapsed;
     }
 
-    public void Start(QuizMode mode, IReadOnlyList<QuizCard> cards, TimeSpan backgroundInterval)
+    public void Start(QuizMode mode, IReadOnlyList<QuizCard> cards, TimeSpan backgroundInterval, TimeSpan answerTimeout)
     {
         Reset();
         _mode = mode;
         _backgroundInterval = backgroundInterval;
+        _answerTimeout = answerTimeout;
         _cards = cards.ToArray();
 
         if (_cards.Length == 0)
@@ -92,9 +95,23 @@ internal sealed class QuizController
             return;
         }
 
+        if (Stopwatch.GetElapsedTime(current.ShownAt) >= _answerTimeout)
+        {
+            ExpireQuestion();
+            return;
+        }
+
+        _timer.Stop();
         current.SelectedChoiceIndex = choiceIndex;
         _display.ShowFeedback(current.Card, choiceIndex == current.Card.CorrectChoiceIndex);
         StartTimer(FeedbackDuration);
+    }
+
+    private void ExpireQuestion()
+    {
+        Reset();
+        _display.ShowStatus(string.Empty);
+        TimedOut?.Invoke();
     }
 
     private void WaitForBackgroundCard()
@@ -114,8 +131,9 @@ internal sealed class QuizController
         }
 
         QuizCard card = _cards[_nextCardIndex++];
-        _currentCard = new CardState(card);
         _display.ShowCard(card);
+        _currentCard = new CardState(card);
+        StartTimer(_answerTimeout);
         SetPhase(QuizPhase.Card);
     }
 
@@ -138,7 +156,11 @@ internal sealed class QuizController
         {
             ShowNextCard();
         }
-        else if (_currentCard?.SelectedChoiceIndex is not null)
+        else if (_currentCard is { SelectedChoiceIndex: null })
+        {
+            ExpireQuestion();
+        }
+        else if (_currentCard is not null)
         {
             if (_mode == QuizMode.Background)
             {
@@ -154,6 +176,7 @@ internal sealed class QuizController
     private sealed class CardState(QuizCard card)
     {
         public QuizCard Card { get; } = card;
+        public long ShownAt { get; } = Stopwatch.GetTimestamp();
         public int? SelectedChoiceIndex { get; set; }
     }
 }

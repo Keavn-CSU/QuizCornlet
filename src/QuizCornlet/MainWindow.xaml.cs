@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Security;
@@ -16,7 +17,7 @@ public partial class MainWindow : Window
     private const double ExpandedHeight = 232;
     private const double DetailWidth = 360;
     private const double DetailHeight = 410;
-    private const double SettingsHeight = 272;
+    private const double SettingsHeight = 340;
     private const double CollapsedSize = 44;
     private const string PersonalizationKey = @"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize";
     private readonly WidgetController _controller = new();
@@ -29,21 +30,28 @@ public partial class MainWindow : Window
         InitializeComponent();
         _quizController = new QuizController(QuizView);
         _quizController.PhaseChanged += OnQuizPhaseChanged;
+        _quizController.TimedOut += OnQuizTimedOut;
         QuizView.AnswerSelected += _quizController.SubmitAnswer;
         _countdownTimer.Tick += OnCountdownTick;
-        foreach (int minutes in QuizSettingsStore.BackgroundIntervals)
-        {
-            BackgroundIntervals.Children.Add(new RadioButton
-            {
-                Content = $"{minutes} minutes",
-                Tag = minutes,
-                GroupName = "BackgroundInterval",
-                Margin = new Thickness(6, 1, 6, 1)
-            });
-        }
+        AddSettingsOptions(BackgroundIntervals, QuizSettingsStore.BackgroundIntervals, "minutes");
+        AddSettingsOptions(AnswerTimeouts, QuizSettingsStore.AnswerTimeouts, "seconds");
 
         ApplySystemPalette();
         Render();
+    }
+
+    private static void AddSettingsOptions(Panel panel, IReadOnlyList<int> values, string unit)
+    {
+        foreach (int value in values)
+        {
+            panel.Children.Add(new RadioButton
+            {
+                Content = $"{value} {unit}",
+                Tag = value,
+                GroupName = panel.Name,
+                Margin = new Thickness(6, 1, 6, 1)
+            });
+        }
     }
 
     protected override void OnSourceInitialized(EventArgs e)
@@ -198,10 +206,9 @@ public partial class MainWindow : Window
     {
         try
         {
-            TimeSpan interval = mode == QuizMode.Background
-                ? TimeSpan.FromMinutes(QuizSettingsStore.LoadBackgroundInterval())
-                : TimeSpan.Zero;
-            _quizController.Start(mode, QuizCardStore.Load(), interval);
+            QuizSettings settings = QuizSettingsStore.Load();
+            _quizController.Start(mode, QuizCardStore.Load(), TimeSpan.FromMinutes(settings.BackgroundIntervalMinutes),
+                TimeSpan.FromSeconds(settings.AnswerTimeoutSeconds));
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
@@ -221,28 +228,45 @@ public partial class MainWindow : Window
         Render();
     }
 
+    private void OnQuizTimedOut()
+    {
+        _controller.NavigateTo(WidgetPhase.Launcher);
+        _controller.SetCollapsed(true);
+        Render();
+    }
+
     private void LoadSettings()
     {
-        int minutes = QuizSettingsStore.LoadBackgroundInterval();
-        foreach (RadioButton option in BackgroundIntervals.Children)
-        {
-            option.IsChecked = Equals(option.Tag, minutes);
-        }
-
+        QuizSettings settings = QuizSettingsStore.Load();
+        SelectSettingsOption(BackgroundIntervals, settings.BackgroundIntervalMinutes);
+        SelectSettingsOption(AnswerTimeouts, settings.AnswerTimeoutSeconds);
         SettingsStatus.Text = string.Empty;
+    }
+
+    private static void SelectSettingsOption(Panel panel, int value)
+    {
+        foreach (RadioButton option in panel.Children)
+        {
+            option.IsChecked = Equals(option.Tag, value);
+        }
+    }
+
+    private static int? GetSelectedSettingsValue(Panel panel)
+    {
+        return panel.Children.OfType<RadioButton>().FirstOrDefault(option => option.IsChecked == true)?.Tag as int?;
     }
 
     private void OnSaveSettingsClicked(object sender, RoutedEventArgs e)
     {
-        RadioButton? selected = BackgroundIntervals.Children.OfType<RadioButton>().FirstOrDefault(option => option.IsChecked == true);
-        if (selected?.Tag is not int minutes)
+        if (GetSelectedSettingsValue(BackgroundIntervals) is not int minutes ||
+            GetSelectedSettingsValue(AnswerTimeouts) is not int seconds)
         {
             return;
         }
 
         try
         {
-            QuizSettingsStore.SaveBackgroundInterval(minutes);
+            QuizSettingsStore.Save(new QuizSettings(minutes, seconds));
             SettingsStatus.Text = "Settings saved.";
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)

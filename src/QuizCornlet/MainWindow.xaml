@@ -39,6 +39,8 @@
             <StackPanel x:Name="SettingsView" Margin="0,10,0,0">
                 <TextBlock Text="Background interval" Style="{StaticResource OverlayText}" />
                 <UniformGrid x:Name="BackgroundIntervals" Columns="2" Margin="0,6,0,0" />
+                <TextBlock Text="Answer time limit" Style="{StaticResource OverlayText}" Margin="0,8,0,0" />
+                <UniformGrid x:Name="AnswerTimeouts" Columns="2" Margin="0,6,0,0" />
                 <Button Content="Save settings" Click="OnSaveSettingsClicked" HorizontalAlignment="Center" Margin="0,6,0,0" />
                 <TextBlock x:Name="SettingsStatus" Style="{StaticResource OverlayText}" TextWrapping="Wrap" Margin="0,4,0,0" />
             </StackPanel>

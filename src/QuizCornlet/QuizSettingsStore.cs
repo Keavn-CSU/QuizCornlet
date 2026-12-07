@@ -6,9 +6,11 @@ using System.Text.Json;
 
 namespace QuizCornlet;
 
+internal sealed record QuizSettings(int BackgroundIntervalMinutes, int AnswerTimeoutSeconds);
+
 internal static class QuizSettingsStore
 {
-    private const int DefaultBackgroundIntervalMinutes = 30;
+    private static readonly QuizSettings DefaultSettings = new(30, 60);
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
@@ -16,31 +18,40 @@ internal static class QuizSettingsStore
     };
 
     public static IReadOnlyList<int> BackgroundIntervals { get; } = Array.AsReadOnly(new[] { 20, 30, 45, 60 });
+    public static IReadOnlyList<int> AnswerTimeouts { get; } = Array.AsReadOnly(new[] { 30, 60, 120 });
 
-    public static int LoadBackgroundInterval()
+    public static QuizSettings Load()
     {
         try
         {
             using FileStream stream = File.OpenRead(Path.Combine(AppContext.BaseDirectory, "settings.json"));
-            Settings? settings = JsonSerializer.Deserialize<Settings>(stream, JsonOptions);
-            if (settings is not null && BackgroundIntervals.Contains(settings.BackgroundIntervalMinutes))
+            using JsonDocument document = JsonDocument.Parse(stream);
+            JsonElement settings = document.RootElement;
+            if (settings.ValueKind == JsonValueKind.Object)
             {
-                return settings.BackgroundIntervalMinutes;
+                return new QuizSettings(
+                    ReadOption(settings, "backgroundIntervalMinutes", BackgroundIntervals, DefaultSettings.BackgroundIntervalMinutes),
+                    ReadOption(settings, "answerTimeoutSeconds", AnswerTimeouts, DefaultSettings.AnswerTimeoutSeconds));
             }
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or JsonException)
         {
-            // Fall back to the default when no usable interval has been saved.
+            // Fall back to defaults when no usable settings file has been saved.
         }
 
-        return DefaultBackgroundIntervalMinutes;
+        return DefaultSettings;
     }
 
-    public static void SaveBackgroundInterval(int minutes)
+    public static void Save(QuizSettings settings)
     {
-        if (!BackgroundIntervals.Contains(minutes))
+        if (!BackgroundIntervals.Contains(settings.BackgroundIntervalMinutes))
         {
-            throw new ArgumentOutOfRangeException(nameof(minutes));
+            throw new ArgumentOutOfRangeException(nameof(settings), "Unsupported background interval.");
+        }
+
+        if (!AnswerTimeouts.Contains(settings.AnswerTimeoutSeconds))
+        {
+            throw new ArgumentOutOfRangeException(nameof(settings), "Unsupported answer time limit.");
         }
 
         string settingsPath = Path.Combine(AppContext.BaseDirectory, "settings.json");
@@ -49,7 +60,7 @@ internal static class QuizSettingsStore
         {
             using (var stream = new FileStream(pendingPath, FileMode.CreateNew, FileAccess.Write))
             {
-                JsonSerializer.Serialize(stream, new Settings(minutes), JsonOptions);
+                JsonSerializer.Serialize(stream, settings, JsonOptions);
             }
 
             File.Move(pendingPath, settingsPath, overwrite: true);
@@ -60,5 +71,14 @@ internal static class QuizSettingsStore
         }
     }
 
-    private sealed record Settings(int BackgroundIntervalMinutes);
+    private static int ReadOption(JsonElement settings, string propertyName, IReadOnlyList<int> options, int defaultValue)
+    {
+        if (settings.TryGetProperty(propertyName, out JsonElement value) && value.ValueKind == JsonValueKind.Number &&
+            value.TryGetInt32(out int number) && options.Contains(number))
+        {
+            return number;
+        }
+
+        return defaultValue;
+    }
 }
