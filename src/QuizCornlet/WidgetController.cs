@@ -21,6 +21,11 @@ internal sealed class WidgetController
 
     public void ToggleCollapsed()
     {
-        IsCollapsed = !IsCollapsed;
+        SetCollapsed(!IsCollapsed);
+    }
+
+    public void SetCollapsed(bool isCollapsed)
+    {
+        IsCollapsed = isCollapsed;
     }
 }

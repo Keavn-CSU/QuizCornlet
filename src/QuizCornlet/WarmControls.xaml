@@ -25,6 +25,7 @@
     <ResourceDictionary x:Key="HighContrastPopupPalette">
         <SolidColorBrush x:Key="PopupPanelBrush" Color="{DynamicResource {x:Static SystemColors.WindowColorKey}}" />
         <SolidColorBrush x:Key="PopupTextBrush" Color="{DynamicResource {x:Static SystemColors.WindowTextColorKey}}" />
+        <SolidColorBrush x:Key="ControlAccentBrush" Color="{DynamicResource {x:Static SystemColors.HighlightColorKey}}" />
     </ResourceDictionary>
 
     <Style x:Key="DefaultButton" TargetType="Button">

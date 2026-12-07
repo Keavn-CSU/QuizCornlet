@@ -1,0 +1,16 @@
+<UserControl x:Class="QuizCornlet.QuizCardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel>
+        <ScrollViewer x:Name="PromptScroll" MaxHeight="70" VerticalScrollBarVisibility="Auto">
+            <TextBlock x:Name="Prompt" Style="{DynamicResource OverlayText}" FontSize="16"
+                       FontWeight="SemiBold" TextWrapping="Wrap" />
+        </ScrollViewer>
+        <ScrollViewer x:Name="AnswerScroll" MaxHeight="142" VerticalScrollBarVisibility="Auto" Margin="0,8,0,0">
+            <StackPanel x:Name="Answers" />
+        </ScrollViewer>
+        <ScrollViewer x:Name="FeedbackScroll" MaxHeight="52" VerticalScrollBarVisibility="Auto" Margin="0,6,0,0">
+            <TextBlock x:Name="Feedback" Style="{DynamicResource OverlayText}" TextWrapping="Wrap" MinHeight="22" />
+        </ScrollViewer>
+    </StackPanel>
+</UserControl>

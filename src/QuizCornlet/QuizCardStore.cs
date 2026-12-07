@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Text.Json;
 using System.Text.RegularExpressions;
@@ -18,8 +19,45 @@ internal static class QuizCardStore
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        RespectRequiredConstructorParameters = true,
         WriteIndented = true
     };
+
+    public static IReadOnlyList<QuizCard> Load()
+    {
+        string[] paths;
+        try
+        {
+            paths = Directory.GetFiles(Path.Combine(AppContext.BaseDirectory, "Cards"), "*.json");
+        }
+        catch (DirectoryNotFoundException)
+        {
+            return [];
+        }
+
+        Array.Sort(paths, StringComparer.OrdinalIgnoreCase);
+        var cards = new List<QuizCard>(paths.Length);
+        foreach (string path in paths)
+        {
+            try
+            {
+                using FileStream stream = File.OpenRead(path);
+                QuizCard? card = JsonSerializer.Deserialize<QuizCard>(stream, JsonOptions);
+                if (card is not null && !string.IsNullOrWhiteSpace(card.Prompt) &&
+                    card.Choices is { Length: >= 2 } choices && Array.TrueForAll(choices, choice => !string.IsNullOrWhiteSpace(choice)) &&
+                    card.CorrectChoiceIndex >= 0 && card.CorrectChoiceIndex < choices.Length)
+                {
+                    cards.Add(card);
+                }
+            }
+            catch (Exception exception) when (exception is JsonException or IOException or UnauthorizedAccessException)
+            {
+                // An invalid or unreadable card should not stop the rest of the deck from loading.
+            }
+        }
+
+        return cards;
+    }
 
     public static void Save(QuizCard card)
     {
