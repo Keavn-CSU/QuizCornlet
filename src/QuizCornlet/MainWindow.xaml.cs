@@ -222,6 +222,11 @@ public partial class MainWindow : Window
     {
         if (sender is Button { Tag: WidgetPhase phase })
         {
+            if (_controller.Phase == WidgetPhase.AddQuizCard && phase != WidgetPhase.AddQuizCard)
+            {
+                CardEditor.ResetEditor();
+            }
+
             _controller.NavigateTo(phase);
             if (phase is WidgetPhase.Quiz or WidgetPhase.BackgroundQuiz)
             {

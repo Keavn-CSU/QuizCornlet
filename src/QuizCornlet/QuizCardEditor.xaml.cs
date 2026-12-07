@@ -73,14 +73,18 @@ public partial class QuizCardEditor : UserControl
         QuestionInput.Focus();
     }
 
-    private void ResetEditor()
+    internal void ResetEditor()
     {
+        // Discard the previous prompt's undo history along with its text.
+        QuestionInput.IsUndoEnabled = false;
         QuestionInput.Clear();
+        QuestionInput.IsUndoEnabled = true;
         AnswerRows.Children.Clear();
         _answers.Clear();
         AddAnswerRow(canRemove: false);
         AddAnswerRow(canRemove: false);
         AnswerScroll.ScrollToTop();
+        EditorStatus.Text = string.Empty;
     }
 
     private AnswerRow AddAnswerRow(bool canRemove)
