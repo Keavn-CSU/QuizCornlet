@@ -5,6 +5,7 @@ using System.Linq;
 using System.Security;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Threading;
 using Microsoft.Win32;
@@ -116,11 +117,13 @@ public partial class MainWindow : Window
         {
             Resources.Remove(typeof(RadioButton));
             Resources.Remove(typeof(TextBox));
+            Resources.Remove(typeof(ScrollBar));
             return;
         }
 
         Resources[typeof(RadioButton)] = Resources["WarmRadioButton"];
         Resources[typeof(TextBox)] = Resources["WarmTextBox"];
+        Resources[typeof(ScrollBar)] = Resources["SubtleScrollBar"];
     }
 
     private void Render()
